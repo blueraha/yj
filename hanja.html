@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>한자 음훈 말하기 퀴즈</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  body{font-family:-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;background:#fdf6e3;color:#333;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:16px}
+  .wrap{width:100%;max-width:480px}
+  .top{display:flex;justify-content:space-between;align-items:center;font-size:16px;margin-bottom:10px}
+  .bar{height:10px;background:#eee3c4;border-radius:5px;overflow:hidden;margin-bottom:16px}
+  .bar div{height:100%;background:#e8a33d;width:0;transition:width .3s}
+  .card{background:#fff;border-radius:24px;box-shadow:0 6px 20px rgba(0,0,0,.08);padding:24px 16px;text-align:center}
+  .hanja{font-family:"Noto Serif KR","Batang","바탕",serif;font-size:150px;line-height:1.1;margin:6px 0 10px}
+  .ask{font-size:18px;color:#888;margin-bottom:14px}
+  .heard{min-height:28px;font-size:20px;color:#555;margin-bottom:6px}
+  .msg{min-height:40px;font-size:26px;font-weight:700;margin-bottom:10px}
+  .ok{color:#2e9e5b}.no{color:#d9534f}.ans{color:#3a6fd8}
+  .mic{width:110px;height:110px;border-radius:50%;border:none;background:#e8a33d;color:#fff;font-size:48px;box-shadow:0 4px 12px rgba(232,163,61,.5);margin:6px 0 14px}
+  .mic.on{background:#d9534f;animation:pulse 1s infinite}
+  @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+  .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:6px}
+  button.s{border:none;border-radius:12px;padding:12px 14px;font-size:16px;background:#f1e7cc;color:#5a4a20}
+  button.g{background:#2e9e5b;color:#fff}
+  .type{display:flex;gap:6px;margin-top:12px}
+  .type input{flex:1;font-size:18px;padding:10px;border:2px solid #eee3c4;border-radius:12px}
+  .end h2{font-size:30px;margin:10px 0}
+  .end .big{font-size:60px}
+  .wrong{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:14px 0}
+  .wrong span{background:#fbe9e7;border-radius:10px;padding:6px 10px;font-size:18px}
+  .wrong b{font-family:"Batang",serif;font-size:26px}
+  .tip{font-size:13px;color:#999;margin-top:14px;line-height:1.5}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top" id="topbar" style="visibility:hidden"><span id="cnt">1 / 63</span><span>⭐ <b id="score">0</b></span></div>
+  <div class="bar"><div id="prog"></div></div>
+
+  <div class="card" id="menu">
+    <div style="font-size:26px;font-weight:700;margin:6px 0 4px">한자 음훈 말하기</div>
+    <div style="color:#e8a33d;margin-bottom:16px">전민중학교 최고 한자둥이 도전!</div>
+    <div id="sets" style="display:flex;flex-direction:column;gap:10px"></div>
+    <button class="s" id="review" style="margin-top:14px;width:100%;background:#fbe9e7;color:#c0392b;font-weight:700"></button>
+  </div>
+
+  <div class="card" id="quiz" style="display:none">
+    <div class="hanja" id="hanja">自</div>
+    <div class="ask">뜻과 음을 말해 보세요 (예: 스스로 자)</div>
+    <div class="heard" id="heard"></div>
+    <div class="msg" id="msg"></div>
+    <button class="mic" id="mic">🎤</button>
+    <div class="row">
+      <button class="s" id="hint">💡 힌트</button>
+      <button class="s" id="show">👀 정답</button>
+      <button class="s g" id="pass">✅ 맞음 처리</button>
+      <button class="s" id="next">⏭ 다음</button>
+      <button class="s" id="home">🏠 처음</button>
+    </div>
+    <div class="type">
+      <input id="txt" placeholder="말 대신 입력해도 돼요">
+      <button class="s" id="go">확인</button>
+    </div>
+  </div>
+
+  <div class="card end" id="end" style="display:none">
+    <div class="big">🎉</div>
+    <h2 id="final"></h2>
+    <div id="wtitle"></div>
+    <div class="wrong" id="wrong"></div>
+    <div class="row">
+      <button class="s" id="retryWrong">틀린 것만 다시</button>
+      <button class="s g" id="restart">처음 화면</button>
+    </div>
+  </div>
+
+  <div class="tip">마이크를 누르고 "스스로 자"처럼 뜻 다음에 음을 말하면 돼요. 음성 인식이 잘 안 되면 "맞음 처리"를 누르거나 글자로 입력하세요. 크롬(안드로이드, PC)이나 사파리에서 잘 돼요.</div>
+</div>
+
+<script>
+// [한자, 음(대체 발음 포함), 정답 표시용 뜻, 인정 키워드]
+const U1 = [
+ ["自",["자"],"스스로",["스스로"]],
+ ["姓",["성"],"성씨",["성씨"]],
+ ["名",["명"],"이름",["이름"]],
+ ["住",["주"],"살다",["살"]],
+ ["所",["소"],"바, 곳",["바","곳"]],
+ ["選",["선"],"가리다",["가릴","가리"]],
+ ["興",["흥"],"일어나다",["일어날","일어나","흥할"]],
+ ["關",["관"],"관계하다",["관계"]],
+ ["信",["신"],"믿다",["믿을","믿"]],
+ ["願",["원"],"원하다",["원할","원하"]],
+ ["家",["가"],"집",["집"]],
+ ["族",["족"],"겨레",["겨레"]],
+ ["親",["친"],"친하다",["친할","친하"]],
+ ["祖",["조"],"할아버지",["할아버지","할아비"]],
+ ["父",["부"],"아버지",["아버지","아비"]],
+ ["母",["모"],"어머니",["어머니","어미"]],
+ ["兄",["형"],"형",["형","맏"]],
+ ["進",["진"],"나아가다",["나아갈","나아가"]],
+ ["路",["로","노"],"길",["길"]],
+ ["北",["북"],"북쪽",["북쪽","북녘"]],
+ ["西",["서"],"서쪽",["서쪽","서녘"]],
+ ["南",["남"],"남쪽",["남쪽","남녘"]],
+ ["東",["동"],"동쪽",["동쪽","동녘"]],
+ ["退",["퇴","되","튀"],"물러나다",["물러날","물러나"]],
+ ["出",["출"],"나가다",["나갈","나가","날"]],
+ ["入",["입","잎"],"들어가다",["들어갈","들어가","들"]],
+ ["望",["망"],"바라다",["바랄","바라"]],
+ ["弟",["제","재"],"아우",["아우"]],
+ ["姊",["자"],"손위 누이",["손위누이","손위","누이","누나"]],
+ ["妹",["매","메"],"손아래 누이",["손아래누이","손아래","누이동생","여동생","누이"]],
+ ["寸",["촌","존"],"마디",["마디"]],
+ ["數",["수"],"세다",["셀","세"]],
+ ["學",["학"],"배우다",["배울","배우"]],
+ ["校",["교"],"학교",["학교"]],
+ ["科",["과"],"과목, 과정",["과목","과정"]],
+ ["登",["등"],"오르다",["오를","오르"]],
+ ["授",["수"],"주다",["줄","주"]],
+ ["業",["업","엄"],"일, 학업",["일","학업"]],
+ ["多",["다"],"많다",["많을","많"]],
+ ["閉",["폐","페","패"],"닫다",["닫을","닫"]],
+ ["買",["매","메"],"사다",["살","사"]],
+ ["受",["수"],"받다",["받을","받"]],
+ ["敎",["교"],"가르치다",["가르칠","가르치"]],
+ ["室",["실"],"집, 방",["집","방"]],
+ ["育",["육","욱"],"기르다",["기를","기르"]],
+ ["訓",["훈"],"가르치다",["가르칠","가르치"]],
+ ["過",["과"],"지나다",["지날","지나"]],
+ ["去",["거"],"가다",["갈","가"]],
+ ["情",["정"],"뜻, 정",["뜻","정"]],
+ ["賣",["매","메"],"팔다",["팔"]],
+ ["店",["점"],"가게",["가게"]],
+ ["給",["급","금"],"주다",["줄","주"]],
+ ["食",["식"],"먹다, 밥, 음식",["먹을","먹","밥","음식"]],
+ ["放",["방"],"놓다",["놓을","놓","노을"]],
+ ["開",["개","게"],"열다",["열"]],
+ ["商",["상"],"장사",["장사"]],
+ ["書",["서"],"글, 책",["글","책"]],
+ ["擧",["거"],"들다",["들"]],
+ ["防",["방"],"막다",["막을","막"]],
+ ["經",["경"],"글, 지나다",["글","지날","지나"]],
+ ["敬",["경"],"공경",["공경"]],
+ ["老",["로","노"],"늙다",["늙을","늙"]],
+];
+const U2 = [
+ ["者",["자"],"사람",["사람"]],
+ ["天",["천"],"하늘",["하늘"]],
+ ["干",["간"],"방패, 천간",["방패","천간"]],
+ ["地",["지"],"땅",["땅"]],
+ ["支",["지"],"지탱하다, 지지",["지탱할","지탱하","지탱","지지"]],
+ ["同",["동"],"같다",["같을","같"]],
+ ["甲",["갑"],"갑옷, 껍질, 첫째 천간",["갑옷","껍질","첫째천간"]],
+ ["正",["정"],"바르다, 가운데",["바를","바르","가운데"]],
+ ["午",["오"],"낮, 일곱째 지지",["낮","일곱째지지"]],
+ ["後",["후"],"뒤",["뒤"]],
+ ["改",["개","게"],"고치다",["고칠","고치"]],
+ ["革",["혁","력"],"가죽, 바꾸다",["가죽","바꿀","바꾸"]],
+ ["居",["거"],"살다",["살"]],
+ ["音",["음"],"소리",["소리"]],
+ ["化",["화"],"되다",["될","되"]],
+ ["共",["공"],"함께",["함께","한가지"]],
+ ["前",["전"],"앞",["앞"]],
+ ["左",["좌"],"왼쪽",["왼쪽","왼"]],
+ ["右",["우"],"오른쪽",["오른쪽","오른"]],
+ ["答",["답"],"대답하다",["대답할","대답"]],
+ ["誤",["오"],"그르치다",["그르칠","그르치","그릇될"]],
+ ["直",["직"],"곧다",["곧을","곧"]],
+ ["春",["춘"],"봄",["봄"]],
+ ["夏",["하"],"여름",["여름"]],
+ ["秋",["추"],"가을",["가을"]],
+ ["冬",["동"],"겨울",["겨울"]],
+ ["立",["립","입","닙"],"서다",["설","서"]],
+ ["寒",["한"],"차다",["찰","차"]],
+ ["至",["지"],"이르다, 지극하다",["이를","이르","지극할","지극"]],
+ ["白",["백"],"희다",["흰","희"]],
+ ["露",["로","노"],"이슬",["이슬"]],
+];
+const GZ = [
+ ["甲",["갑"],"갑옷, 껍질, 첫째 천간",["갑옷","껍질","첫째천간"]],
+ ["乙",["을"],"새, 둘째 천간",["새","둘째천간"]],
+ ["丙",["병"],"셋째 천간",["셋째천간"]],
+ ["丁",["정"],"장정, 넷째 천간",["장정","넷째천간"]],
+ ["戊",["무"],"다섯째 천간",["다섯째천간"]],
+ ["己",["기"],"몸, 여섯째 천간",["몸","여섯째천간"]],
+ ["庚",["경"],"일곱째 천간",["일곱째천간"]],
+ ["辛",["신"],"맵다, 여덟째 천간",["매울","맵","여덟째천간"]],
+ ["壬",["임"],"아홉째 천간",["아홉째천간"]],
+ ["癸",["계","게"],"열째 천간",["열째천간"]],
+ ["子",["자"],"아들, 첫째 지지",["아들","첫째지지"]],
+ ["丑",["축"],"둘째 지지",["둘째지지","소"]],
+ ["寅",["인"],"셋째 지지",["셋째지지","범"]],
+ ["卯",["묘"],"넷째 지지",["넷째지지","토끼"]],
+ ["辰",["진","신"],"별, 다섯째 지지",["별","다섯째지지","때","용"]],
+ ["巳",["사"],"여섯째 지지",["여섯째지지","뱀"]],
+ ["午",["오"],"낮, 일곱째 지지",["낮","일곱째지지","말"]],
+ ["未",["미"],"아니다, 여덟째 지지",["아닐","아니","여덟째지지","양"]],
+ ["申",["신"],"거듭, 아홉째 지지",["거듭","아홉째지지","원숭이"]],
+ ["酉",["유"],"열째 지지",["열째지지","닭"]],
+ ["戌",["술"],"열한째 지지",["열한째지지","개"]],
+ ["亥",["해"],"열두째 지지",["열두째지지","돼지"]],
+];
+const ALL = U1.concat(U2.filter(q=>q[0]!=="甲"&&q[0]!=="午"), GZ);
+const SETS = {"전체":ALL,"1단원 (40~55쪽)":U1,"2단원 (56~63쪽)":U2,"천간 지지":GZ};
+
+
+let list=[], i=0, score=0, wrong=[], solved=false, reviewMode=false;
+const KEY="hanjaReviewNote";
+function loadNote(){try{return JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){return memNote}}
+let memNote=[];
+function saveNote(n){memNote=n;try{localStorage.setItem(KEY,JSON.stringify(n))}catch(e){}}
+function noteAdd(q){const n=loadNote();if(!n.includes(q[0]+q[2])){n.push(q[0]+q[2]);saveNote(n)}}
+function noteDel(q){saveNote(loadNote().filter(k=>k!==q[0]+q[2]))}
+function noteItems(){const n=loadNote();const seen={};return ALL.filter(q=>{const k=q[0]+q[2];if(n.includes(k)&&!seen[k]){seen[k]=1;return true}return false})}
+function menu(){
+  $("quiz").style.display="none";$("end").style.display="none";$("menu").style.display="block";$("topbar").style.visibility="hidden";
+  $("sets").innerHTML="";
+  for(const name in SETS){const b=document.createElement("button");b.className="s";b.style.fontSize="18px";b.style.padding="14px";
+    b.textContent=name+"  ("+SETS[name].length+"자)";b.onclick=()=>{reviewMode=false;start(SETS[name])};$("sets").appendChild(b)}
+  const n=noteItems().length;$("review").textContent=n?"📕 복습 노트 ("+n+"자) 풀기":"📕 복습 노트가 비어 있어요";$("review").disabled=!n;
+}
+const $=id=>document.getElementById(id);
+
+function shuffle(a){a=a.slice();for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a}
+function start(items){$("menu").style.display="none";$("topbar").style.visibility="visible";list=shuffle(items);i=0;score=0;wrong=[];$("end").style.display="none";$("quiz").style.display="block";show()}
+function show(){
+  const q=list[i];solved=false;
+  $("hanja").textContent=q[0];$("heard").textContent="";$("msg").textContent="";$("msg").className="msg";$("txt").value="";
+  $("cnt").textContent=(i+1)+" / "+list.length;$("score").textContent=score;
+  $("prog").style.width=(i/list.length*100)+"%";
+}
+function norm(s){
+  s=s.replace(/[\s.,!?~'"]/g,"").replace(/번째/g,"째");
+  const m=[["12째","열두째"],["11째","열한째"],["10째","열째"],["열둘째","열두째"],["열하나째","열한째"],["1째","첫째"],["2째","둘째"],["3째","셋째"],["4째","넷째"],["5째","다섯째"],["6째","여섯째"],["7째","일곱째"],["8째","여덟째"],["9째","아홉째"],["세째","셋째"],["네째","넷째"],["첫번째","첫째"]];
+  for(const [a,b] of m) s=s.split(a).join(b);
+  return s;
+}
+function check(text){
+  const q=list[i], t=norm(text);
+  const keys=q[3].slice().sort((a,b)=>b.length-a.length);
+  for(const k of keys){
+    let idx=t.indexOf(k);
+    while(idx>=0){
+      const rest=t.slice(idx+k.length);
+      if(q[1].some(s=>rest.includes(s))) return true;
+      idx=t.indexOf(k,idx+1);
+    }
+  }
+  return false;
+}
+function answerText(q){return q[2]+" "+q[1][0]}
+function speak(s){try{if(!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(s);u.lang="ko-KR";u.rate=.9;speechSynthesis.speak(u)}catch(e){}}
+const CHEER=[
+ "전민중학교 최고 한자둥이가 될 수 있어!",
+ "이 기세면 전민중 한자왕은 바로 너야!",
+ "와! 전민중학교 최고 한자둥이 예약!",
+ "한 글자씩 쌓이면 전민중 한자 박사!",
+ "대단해! 전민중학교가 너를 자랑스러워해!",
+ "오늘도 한자둥이 레벨 업!",
+ "멋져! 전민중 최고 한자둥이에 한 걸음 더!"
+];
+function correct(){
+  if(solved)return;solved=true;score++;if(reviewMode)noteDel(list[i]);$("score").textContent=score;
+  const c=CHEER[Math.floor(Math.random()*CHEER.length)];
+  $("msg").innerHTML="딩동댕! "+answerText(list[i])+"<div style='font-size:18px;color:#e8a33d;margin-top:6px'>"+c+"</div>";
+  $("msg").className="msg ok";
+  speak("정답! "+answerText(list[i])+". "+c);
+  setTimeout(next,3200);
+}
+function judge(texts){
+  if(solved)return;
+  $("heard").textContent="🗣 "+texts[0];
+  if(texts.some(check)) correct();
+  else{$("msg").textContent="다시 해 볼까요?";$("msg").className="msg no"}
+}
+function next(){
+  if(!solved && !wrong.includes(list[i])) wrong.push(list[i]);
+  if(!solved) noteAdd(list[i]);
+  i++;
+  if(i>=list.length) finish(); else show();
+}
+function finish(){
+  $("prog").style.width="100%";$("quiz").style.display="none";$("end").style.display="block";
+  $("final").textContent=list.length+"문제 중 "+score+"개 맞음!";
+  const perfect=!wrong.length, rate=score/list.length;
+  const endMsg=perfect?"모두 맞았어요! 오늘부터 전민중학교 최고 한자둥이 인정! 🏆"
+    :rate>=0.7?"거의 다 왔어! 틀린 것만 다시 하면 전민중학교 최고 한자둥이!"
+    :"잘하고 있어! 한 번 더 하면 전민중학교 최고 한자둥이에 가까워져!";
+  $("wtitle").innerHTML="<div style='font-size:20px;color:#e8a33d;font-weight:700;margin-bottom:12px'>"+endMsg+"</div>"+(perfect?"":"다시 볼 한자");
+  speak(endMsg.replace("🏆",""));
+  $("wrong").innerHTML=wrong.map(q=>`<span><b>${q[0]}</b> ${answerText(q)}</span>`).join("");
+  $("retryWrong").style.display=wrong.length?"":"none";
+  if(wrong.length) $("wtitle").innerHTML+="<div style='font-size:14px;color:#999;margin-top:6px'>틀린 한자는 복습 노트에 저장됐어요. 복습에서 맞히면 노트에서 빠져요.</div>";
+}
+
+// 음성 인식
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let rec=null, listening=false;
+if(SR){
+  rec=new SR();rec.lang="ko-KR";rec.interimResults=true;rec.maxAlternatives=5;rec.continuous=false;
+  rec.onresult=e=>{
+    const r=e.results[e.results.length-1];const alts=[];
+    for(let k=0;k<r.length;k++)alts.push(r[k].transcript);
+    $("heard").textContent="🗣 "+alts[0];
+    if(alts.some(check)){correct();try{rec.stop()}catch(x){}}
+    else if(r.isFinal) judge(alts);
+  };
+  rec.onend=()=>{listening=false;$("mic").classList.remove("on")};
+  rec.onerror=e=>{listening=false;$("mic").classList.remove("on");
+    const m={"not-allowed":"마이크가 막혀 있어요. 크롬에서 https 주소로 열어 주세요","service-not-allowed":"이 화면에선 음성 인식이 막혀 있어요. 크롬에서 열어 주세요","network":"인터넷 연결을 확인해 주세요","no-speech":"소리가 안 들렸어요. 다시 눌러 보세요","audio-capture":"마이크를 찾을 수 없어요"};
+    $("msg").textContent=m[e.error]||("오류: "+e.error);$("msg").className="msg no"};
+}
+$("mic").onclick=()=>{
+  if(!rec){$("msg").textContent="이 브라우저는 음성 인식이 안 돼요. 입력하거나 맞음 처리를 눌러요";$("msg").className="msg no";return}
+  if(listening){rec.stop();return}
+  try{try{window.speechSynthesis&&speechSynthesis.cancel()}catch(x){}rec.start();listening=true;$("mic").classList.add("on");$("msg").textContent="듣고 있어요...";$("msg").className="msg"}
+  catch(e){$("msg").textContent="마이크를 켤 수 없어요: "+e.message;$("msg").className="msg no"}
+};
+$("hint").onclick=()=>{const q=list[i];$("msg").textContent="힌트: "+q[2][0]+"○○ ("+q[2].length+"글자)";$("msg").className="msg ans"};
+$("show").onclick=()=>{const q=list[i];$("msg").textContent=answerText(q);$("msg").className="msg ans";speak(answerText(q));if(!wrong.includes(q))wrong.push(q)};
+$("pass").onclick=()=>{if(!wrong.includes(list[i]))correct();else{solved=true;next()}};
+$("next").onclick=next;
+$("home").onclick=menu;
+$("go").onclick=()=>{const v=$("txt").value.trim();if(v)judge([v])};
+$("txt").addEventListener("keydown",e=>{if(e.key==="Enter")$("go").click()});
+$("retryWrong").onclick=()=>{reviewMode=true;start(wrong)};
+$("restart").onclick=menu;
+$("review").onclick=()=>{const n=noteItems();if(n.length){reviewMode=true;start(n)}};
+
+menu();
+</script>
+</body>
+</html>
