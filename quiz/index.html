@@ -44,16 +44,27 @@ th{background:#f1f4f8}
 .opt.no{border:2px solid var(--no);background:#fcedec}.opt.no .m{color:var(--no)}
 .opt:disabled{color:inherit;cursor:default}
 .ex{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
-.ex b{display:block;font-size:18px;margin-bottom:4px}
+.ex>b{display:block;font-size:18px;margin-bottom:4px}
+.why{margin-top:12px}.why h3{font-size:15px;margin-bottom:2px}
+.why.mine{background:#fcedec;border-radius:10px;padding:12px}.why.mine h3{color:var(--no)}
+.why.key{background:#fff7dd;border-radius:10px;padding:12px}
+.why p+p{margin-top:6px}
+details{margin-top:12px;border-top:1px solid var(--line);padding-top:4px}
+summary{cursor:pointer;padding:10px 0;font-weight:700;font-size:15px}
+details p{padding:8px 0;border-top:1px solid var(--line);font-size:15px}
+details p b{color:var(--ok)}details p b.f{color:var(--no)}
+.from{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin-bottom:10px;font-size:14px;color:var(--sub)}
 .score{font-size:52px;font-weight:800;color:var(--c);line-height:1.2}
 .miss{border-top:1px solid var(--line);padding:12px 0}
-.miss span{color:var(--ok);font-weight:700}
+.miss span{color:var(--ok);font-weight:700}.miss span.f{color:var(--no)}.miss p{font-size:15px;margin-top:4px}
+.callout{background:#fff7dd;border-radius:12px;padding:14px 16px;margin-top:12px}.callout b{display:block;font-size:17px}
 footer{font-size:13px;color:var(--sub);margin-top:24px}
 @media(prefers-reduced-motion:reduce){.prog i{transition:none}}
 </style>
 </head>
 <body>
 <main id="app"></main>
+<script src="data.js?v=1"></script>
 <script>
 const NUM='①②③④⑤';
 const SUBJ={info:{n:'정보',c:'#0f7a75',d:'디지털 사회, 알고리즘, 컴퓨팅 시스템'},sci:{n:'과학',c:'#b04a1a',d:'힘, 상태 변화, 기체, 태양계'},math:{n:'수학',c:'#2f5fd0',d:'입체도형, 부채꼴, 통계'}};
@@ -68,6 +79,7 @@ proj:fig(300,140,'수평으로 던진 공이 점점 아래로 휘며 떨어지�
  '<path d="M20 125H285"/><path stroke-dasharray="4 4" d="M30 20Q150 20 255 117"/>'+ball(30,20)+ball(79,25)+ball(125,38)+ball(170,58)+ball(213,85)+ball(255,117)+arrow(42,68,12)),
 roll:fig(300,80,'공 사이의 간격이 오른쪽으로 갈수록 좁아지는 그림',
  '<path d="M10 62H290"/>'+[28,108,172,220,252,272].map(x=>ball(x,53,8)).join('')+arrow(90,200,20)+t(212,25,'운동 방향','start')),
+arc:fig(300,130,'비스듬히 위로 던진 공이 올라갔다가 내려오는 그림','<path d="M10 118H290"/><path stroke-dasharray="4 4" d="M30 110Q150 -70 270 110"/>'+[30,78,126,174,222,270].map(x=>ball(x,110-90*(1-((x-150)/120)**2))).join('')),
 scale:fig(300,190,'물속에서 금 쪽으로 기울어진 양팔저울',
  '<rect x="20" y="90" width="260" height="90" fill="#dbe9f6" stroke="none"/><path d="M20 90H280" stroke="#6b8fb3"/><path d="M150 5V30M70 18L230 42"/><circle cx="150" cy="30" r="4" fill="#1f2a37"/><path d="M70 18V100M40 130L70 100L100 130ZM230 42V124M200 154L230 124L260 154Z"/><path d="M54 128V113L62 120L70 110L78 120L86 113V128Z" fill="#f2cf5b"/><path d="M214 152L219 140H241L246 152Z" fill="#f2cf5b"/>'+t(70,149,'왕관')+t(230,172,'금')),
 fric:fig(300,90,'바닥에 놓인 물체를 오른쪽으로 12 N의 힘으로 당기는 그림',
@@ -113,6 +125,28 @@ const Q=[
 ['math','대푯값','다음 자료의 평균이 7일 때, x의 값과 중앙값을 차례로 구한 것은?','<div class="box" style="text-align:center">4, 7, 5, 9, 7, x</div>',['8, 7','9, 7','10, 6','10, 8','10, 7'],5,'합은 7 × 6 = 42이므로 x = 42 - 32 = 10이다. 크기순으로 4, 5, 7, 7, 9, 10이므로 중앙값은 (7 + 7) ÷ 2 = 7이다.'],
 ['math','상대도수','표는 학생 40명의 하루 독서 시간이다. 20분 이상 30분 미만인 계급의 상대도수는?','<table><tr><th>독서 시간(분)</th><th>학생 수(명)</th></tr><tr><td>0 이상 ~ 10 미만</td><td>4</td></tr><tr><td>10 ~ 20</td><td>10</td></tr><tr><td>20 ~ 30</td><td></td></tr><tr><td>30 ~ 40</td><td>8</td></tr><tr><td>40 ~ 50</td><td>4</td></tr><tr><th>합계</th><td>40</td></tr></table>',['0.35','0.375','0.4','0.45','0.5'],1,'빈칸은 40 - (4 + 10 + 8 + 4) = 14(명)이다. 상대도수는 14 ÷ 40 = 0.35이다.']
 ].map((a,i)=>({id:i,s:a[0],u:a[1],q:a[2],m:a[3],o:a[4],a:a[5]-1,e:a[6]}));
+const L='ㄱㄴㄷㄹㅁ',FIG={ARC:F.arc,PROJ:F.proj,HEAT:F.heat,SOLID:F.solid};
+// 비슷한 문제: 원래 문제마다 2개
+const SIM=MORE().map((d,i)=>{
+  Object.assign(Q[i],{k:d.k,w:d.w,st:d.s});
+  return d.x.map((x,j)=>({id:100+i*2+j,base:i,no:j+1,s:Q[i].s,u:Q[i].u,k:d.k,q:x.q,o:x.o,a:x.a-1,e:x.e,w:x.w,st:x.s,
+    m:(FIG[x.m]||x.m)+(x.s?box(...x.s.map((v,n)=>L[n]+'. '+v[0])):'')}));
+});
+// 고른 보기가 왜 틀렸는지 설명
+function why(q,j){
+  if(q.w)return '<p>'+q.w[j]+'</p>';
+  const has=n=>q.o[j].includes(L[n]),out=[];
+  q.st.forEach((v,n)=>{
+    if(has(n)&&!v[1])out.push(`<p><b>${L[n]}은 틀린 설명인데 골랐어요.</b> ${v[2]}</p>`);
+    if(!has(n)&&v[1])out.push(`<p><b>${L[n]}은 옳은 설명인데 빠졌어요.</b> ${v[2]}</p>`);
+  });
+  return out.join('');
+}
+function each(q){
+  return q.w?q.w.map((x,j)=>`<p>${NUM[j]} ${x}</p>`).join('')
+    :q.st.map((v,n)=>`<p><b class="${v[1]?'':'f'}">${L[n]}. ${v[1]?'옳음':'틀림'}</b> ${v[2]}</p>`).join('');
+}
+const note=(t,h,c='')=>`<div class="why ${c}"><h3>${t}</h3>${h}</div>`;
 
 const KEY='yj-quiz-v1';
 let st={wrong:[],best:{}};
@@ -126,16 +160,18 @@ function home(){
   run=null;color('#2f5fd0');
   app.innerHTML='<h1>중1 2학기<br>기출 유형 퀴즈</h1><p class="sub">과목마다 10문제, 풀면 바로 해설이 나와요.</p>'+
   Object.entries(SUBJ).map(([k,v])=>`<button class="subj" data-k="${k}" style="--c:${v.c}"><span><b>${v.n}</b><small>${v.d}</small></span><span class="best">${k in st.best?'최고 '+st.best[k]+' / 10':'10문제'}</span></button>`).join('')+
-  `<button class="main" id="all">세 과목 모두 풀기 (30문제)</button><button class="ghost" id="rev" ${st.wrong.length?'':'disabled'}>${st.wrong.length?'오답 노트 다시 풀기 ('+st.wrong.length+'문제)':'오답 노트가 비어 있어요'}</button><footer>중학교 1학년 2학기 시험의 문제 유형을 참고해 새로 만든 연습 문제입니다. 오답 노트는 이 기기에만 저장됩니다.</footer>`;
+  `<button class="main" id="all">세 과목 모두 풀기 (30문제)</button><button class="ghost" id="rev" ${st.wrong.length?'':'disabled'}>${st.wrong.length?'오답 노트 다시 풀기 ('+st.wrong.length+'문제)':'오답 노트가 비어 있어요'}</button>${st.wrong.length?'<button class="ghost" id="simh">틀린 유형의 비슷한 문제 풀기 ('+st.wrong.length*2+'문제)</button>':''}<footer>중학교 1학년 2학기 시험의 문제 유형을 참고해 새로 만든 연습 문제입니다. 오답 노트는 이 기기에만 저장됩니다.</footer>`;
   app.querySelectorAll('.subj').forEach(b=>b.onclick=()=>start(Q.filter(q=>q.s===b.dataset.k),b.dataset.k));
   $('all').onclick=()=>start(Q,'all');
   $('rev').onclick=()=>start(Q.filter(q=>st.wrong.includes(q.id)),'rev');
+  if(st.wrong.length)$('simh').onclick=()=>sim(st.wrong);
 }
-function start(list,k){run={list,k,i:0,miss:[]};show()}
+function sim(ids){start([...ids].sort((a,b)=>a-b).flatMap(i=>SIM[i]),'sim')}
+function start(list,k){run={list,k,i:0,miss:[],pick:{}};show()}
 function show(){
   const q=run.list[run.i],n=run.list.length;color(SUBJ[q.s].c);
   app.innerHTML=`<div class="bar"><button id="quit">← 그만하기</button><span>${run.i+1} / ${n}</span></div><div class="prog"><i style="width:${run.i/n*100}%"></i></div>
-  <div class="paper"><div class="tag">${SUBJ[q.s].n} | ${q.u}</div><div class="q">${run.i+1}. ${q.q}</div>${q.m}
+  ${q.base!=null?`<div class="from">틀렸던 유형 다시 확인하기: ${q.u} (${q.no} / 2)</div>`:''}<div class="paper"><div class="tag">${SUBJ[q.s].n} | ${q.u}</div><div class="q">${run.i+1}. ${q.q}</div>${q.m}
   ${q.o.map((o,j)=>`<button class="opt"><span class="n">${NUM[j]}</span><span>${o}</span><span class="m"></span></button>`).join('')}<div id="ex" aria-live="polite"></div></div>`;
   $('quit').onclick=home;
   const os=[...app.querySelectorAll('.opt')];
@@ -144,23 +180,38 @@ function show(){
     os.forEach(x=>x.disabled=true);
     os[q.a].classList.add('ok');os[q.a].querySelector('.m').textContent='정답';
     if(!ok){b.classList.add('no');b.querySelector('.m').textContent='내 답';run.miss.push(q)}
-    st.wrong=st.wrong.filter(x=>x!==q.id);if(!ok)st.wrong.push(q.id);save();
+    run.pick[q.id]=j;
+    if(q.base==null){st.wrong=st.wrong.filter(x=>x!==q.id);if(!ok)st.wrong.push(q.id);save()}
     const last=run.i+1===n;
-    $('ex').innerHTML=`<div class="ex"><b style="color:var(--${ok?'ok':'no'})">${ok?'맞았어요!':'아쉬워요. 정답은 '+NUM[q.a]}</b>${q.e}</div><button class="main" id="next">${last?'결과 보기':'다음 문제'}</button>`;
+    $('ex').innerHTML=`<div class="ex"><b id="res" style="color:var(--${ok?'ok':'no'})">${ok?'맞았어요!':'아쉬워요. 정답은 '+NUM[q.a]}</b>${ok?q.e
+      :note(NUM[j]+' 왜 틀렸을까?',why(q,j),'mine')+note('이렇게 풀어요','<p>'+q.e+'</p>')+note('이것만 기억하기','<p>'+q.k+'</p>','key')}
+      <details><summary>${q.w?'보기':'ㄱ, ㄴ, ㄷ'} 하나씩 확인하기</summary>${each(q)}</details></div><button class="main" id="next">${last?'결과 보기':'다음 문제'}</button>`;
     $('next').onclick=()=>{run.i++;last?end():show()};
-    $('next').scrollIntoView({block:'nearest'});
+    (ok?$('next'):$('res')).scrollIntoView({block:ok?'nearest':'start'});
   });
   scrollTo(0,0);
 }
+const missed=(miss,pick)=>miss.map(q=>`<div class="miss"><b>${SUBJ[q.s].n} | ${q.u}</b><br>${q.q}<br><span class="f">내 답 ${NUM[pick[q.id]]} ${q.o[pick[q.id]]}</span><br><span>정답 ${NUM[q.a]} ${q.o[q.a]}</span>${why(q,pick[q.id])}</div>`).join('');
 function end(){
-  const {list,k,miss}=run,n=list.length,s=n-miss.length;
+  const {list,k,miss,pick}=run,n=list.length,s=n-miss.length;
+  if(k==='sim')return endSim();
   if(SUBJ[k]&&n===10){st.best[k]=Math.max(st.best[k]||0,s);save()}
   if(k==='all'){for(const c in SUBJ)st.best[c]=Math.max(st.best[c]||0,10-miss.filter(q=>q.s===c).length);save()}
   const by=k==='all'?Object.keys(SUBJ).map(c=>SUBJ[c].n+' '+(10-miss.filter(q=>q.s===c).length)).join(', '):'';
-  app.innerHTML=`<div class="paper"><div class="tag">결과</div><div class="score">${s} / ${n}</div><p class="sub">${by?by+'<br>':''}${miss.length?'틀린 문제는 오답 노트에 담아 두었어요.':'모두 맞혔어요. 완벽해요!'}</p>
-  ${miss.map(q=>`<div class="miss"><b>${SUBJ[q.s].n} | ${q.u}</b><br>${q.q}<br><span>${NUM[q.a]} ${q.o[q.a]}</span></div>`).join('')}</div>
-  ${miss.length?'<button class="main" id="again">틀린 문제만 다시 풀기</button>':''}<button class="ghost" id="h">처음 화면으로</button>`;
-  if(miss.length)$('again').onclick=()=>start(miss,'rev');
+  app.innerHTML=`<div class="paper"><div class="tag">결과</div><div class="score">${s} / ${n}</div><p class="sub" style="margin-bottom:0">${by?by+'<br>':''}${miss.length?'':'모두 맞혔어요. 완벽해요!'}</p></div>
+  ${miss.length?`<div class="callout"><b>비슷한 문제로 다시 확인해 볼까요?</b>틀린 ${miss.length}문제마다 같은 유형을 2문제씩, 모두 ${miss.length*2}문제를 준비했어요. 2문제를 다 맞히면 오답 노트에서 지워져요.<button class="main" id="sim">비슷한 문제 ${miss.length*2}개 풀기</button></div>
+  <div class="paper" style="margin-top:12px"><div class="tag">틀린 문제 돌아보기</div>${missed(miss,pick)}</div>`:''}<button class="ghost" id="h">처음 화면으로</button>`;
+  if(miss.length)$('sim').onclick=()=>sim(miss.map(q=>q.id));
+  $('h').onclick=home;scrollTo(0,0);
+}
+function endSim(){
+  const {list,miss,pick}=run,ids=[...new Set(list.map(q=>q.base))];
+  const bad=ids.filter(i=>miss.some(q=>q.base===i)),good=ids.filter(i=>!bad.includes(i));
+  st.wrong=st.wrong.filter(x=>!good.includes(x));bad.forEach(i=>{if(!st.wrong.includes(i))st.wrong.push(i)});save();
+  app.innerHTML=`<div class="paper"><div class="tag">비슷한 문제 결과</div><div class="score">${list.length-miss.length} / ${list.length}</div>
+  ${ids.map(i=>{const c=2-miss.filter(q=>q.base===i).length;return `<div class="miss"><b>${SUBJ[Q[i].s].n} | ${Q[i].u}</b><br><span class="${c===2?'':'f'}">${c===2?'2문제 모두 정답. 이제 이해했어요!':c+' / 2 정답. 한 번 더 연습해요.'}</span>${c===2?'':'<p>'+Q[i].k+'</p>'}</div>`}).join('')}</div>
+  ${miss.length?`<button class="main" id="again">아직 헷갈리는 유형 다시 풀기 (${bad.length*2}문제)</button><div class="paper" style="margin-top:12px"><div class="tag">틀린 문제 돌아보기</div>${missed(miss,pick)}</div>`:''}<button class="ghost" id="h">처음 화면으로</button>`;
+  if(miss.length)$('again').onclick=()=>sim(bad);
   $('h').onclick=home;scrollTo(0,0);
 }
 home();
