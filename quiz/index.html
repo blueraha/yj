@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>중1 2학기 기출 유형 퀴즈</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{--ink:#1f2a37;--sub:#5b6776;--line:#d5dbe3;--bg:#eef1f5;--c:#2f5fd0;--ok:#1b7f4b;--no:#c23a33}
+body{font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;word-break:keep-all;overflow-wrap:break-word}
+main{max-width:560px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:26px;line-height:1.3;margin:12px 0 6px}
+p.sub{color:var(--sub);margin-bottom:20px}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid #f2b632;outline-offset:2px}
+.subj{display:flex;width:100%;align-items:center;justify-content:space-between;gap:12px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:10px;text-align:left}
+.subj b{display:block;font-size:19px;color:var(--c)}
+.subj small{color:var(--sub);font-size:14px}
+.subj .best{font-size:14px;color:var(--sub);white-space:nowrap}
+.main{display:block;width:100%;min-height:52px;border:0;border-radius:12px;background:var(--c);color:#fff;font-weight:700;font-size:17px;padding:12px;margin-top:12px}
+.ghost{display:block;width:100%;min-height:48px;border:1px solid var(--line);border-radius:12px;background:#fff;font-size:16px;padding:10px;margin-top:10px}
+.ghost:disabled{color:#98a2ae;cursor:default}
+.bar{display:flex;justify-content:space-between;align-items:center;font-size:15px;color:var(--sub);margin-bottom:8px}
+.bar button{border:0;background:none;padding:10px 10px 10px 0;color:var(--sub)}
+.prog{height:6px;background:#d9dfe7;border-radius:3px;overflow:hidden;margin-bottom:14px}
+.prog i{display:block;height:100%;background:var(--c);transition:width .25s}
+.paper{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px 16px}
+.tag{font-size:14px;font-weight:700;color:var(--c)}
+.q{font-size:18px;font-weight:700;margin:4px 0 12px}
+.box{border:1px solid #9aa5b2;padding:10px 12px;margin:0 0 14px;font-size:16px}
+.box div{padding-left:1.5em;text-indent:-1.5em;margin:3px 0}
+.box pre{font:15px/1.7 inherit;font-family:inherit;white-space:pre-wrap}
+.fig{margin:0 auto 14px;max-width:340px}
+.fig svg{display:block;width:100%;height:auto}
+.fig text{font-family:inherit;font-size:13px;fill:#1f2a37}
+table{border-collapse:collapse;width:100%;margin-bottom:14px;font-size:15px}
+td,th{border:1px solid #9aa5b2;padding:6px 4px;text-align:center;font-weight:400}
+th{background:#f1f4f8}
+.opt{display:flex;gap:10px;width:100%;min-height:48px;text-align:left;background:#fff;border:1px solid var(--line);border-radius:10px;padding:11px 12px;margin-top:8px;font-size:16px}
+.opt .n{flex:none;font-weight:700}
+.opt .m{margin-left:auto;flex:none;font-weight:700;font-size:14px}
+.opt.ok{border:2px solid var(--ok);background:#e9f6ef}.opt.ok .m{color:var(--ok)}
+.opt.no{border:2px solid var(--no);background:#fcedec}.opt.no .m{color:var(--no)}
+.opt:disabled{color:inherit;cursor:default}
+.ex{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+.ex b{display:block;font-size:18px;margin-bottom:4px}
+.score{font-size:52px;font-weight:800;color:var(--c);line-height:1.2}
+.miss{border-top:1px solid var(--line);padding:12px 0}
+.miss span{color:var(--ok);font-weight:700}
+footer{font-size:13px;color:var(--sub);margin-top:24px}
+@media(prefers-reduced-motion:reduce){.prog i{transition:none}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+const NUM='①②③④⑤';
+const SUBJ={info:{n:'정보',c:'#0f7a75',d:'디지털 사회, 알고리즘, 컴퓨팅 시스템'},sci:{n:'과학',c:'#b04a1a',d:'힘, 상태 변화, 기체, 태양계'},math:{n:'수학',c:'#2f5fd0',d:'입체도형, 부채꼴, 통계'}};
+const box=(...a)=>'<div class="box">'+a.map(x=>'<div>'+x+'</div>').join('')+'</div>';
+const fig=(w,h,label,s)=>`<div class="fig"><svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${label}" fill="none" stroke="#1f2a37" stroke-width="1.6">${s}</svg></div>`;
+const t=(x,y,s,a='middle')=>`<text x="${x}" y="${y}" text-anchor="${a}" stroke="none">${s}</text>`;
+const ball=(x,y,r=7)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#fff"/>`;
+const arrow=(x1,x2,y)=>`<path d="M${x1} ${y}H${x2}M${x2-8} ${y-5}L${x2} ${y}L${x2-8} ${y+5}"/>`;
+
+const F={
+proj:fig(300,140,'수평으로 던진 공이 점점 아래로 휘며 떨어지는 그림',
+ '<path d="M20 125H285"/><path stroke-dasharray="4 4" d="M30 20Q150 20 255 117"/>'+ball(30,20)+ball(79,25)+ball(125,38)+ball(170,58)+ball(213,85)+ball(255,117)+arrow(42,68,12)),
+roll:fig(300,80,'공 사이의 간격이 오른쪽으로 갈수록 좁아지는 그림',
+ '<path d="M10 62H290"/>'+[28,108,172,220,252,272].map(x=>ball(x,53,8)).join('')+arrow(90,200,20)+t(212,25,'운동 방향','start')),
+scale:fig(300,190,'물속에서 금 쪽으로 기울어진 양팔저울',
+ '<rect x="20" y="90" width="260" height="90" fill="#dbe9f6" stroke="none"/><path d="M20 90H280" stroke="#6b8fb3"/><path d="M150 5V30M70 18L230 42"/><circle cx="150" cy="30" r="4" fill="#1f2a37"/><path d="M70 18V100M40 130L70 100L100 130ZM230 42V124M200 154L230 124L260 154Z"/><path d="M54 128V113L62 120L70 110L78 120L86 113V128Z" fill="#f2cf5b"/><path d="M214 152L219 140H241L246 152Z" fill="#f2cf5b"/>'+t(70,149,'왕관')+t(230,172,'금')),
+fric:fig(300,90,'바닥에 놓인 물체를 오른쪽으로 12 N의 힘으로 당기는 그림',
+ '<path d="M10 75H290"/><rect x="80" y="35" width="60" height="40" fill="#dfe5ec"/>'+t(110,60,'30 N')+arrow(140,215,55)+t(222,60,'12 N','start')),
+heat:fig(320,190,'얼음을 가열할 때의 온도 변화 그래프. (나) 구간은 0도에서 수평이다',
+ '<path d="M45 10V175M45 80H310"/><path stroke-width="2.6" stroke="#b04a1a" d="M45 150L105 80H225L295 20"/><path stroke-dasharray="4 4" d="M105 80V170M225 80V170"/>'+t(38,85,'0','end')+t(52,18,'온도(℃)','start')+t(300,97,'시간')+t(75,168,'(가)')+t(165,168,'(나)')+t(262,168,'(다)')),
+solid:fig(220,200,'원기둥 안에 구와 원뿔이 꼭 맞게 들어 있는 그림',
+ '<ellipse cx="110" cy="30" rx="70" ry="16"/><path d="M40 30V170M180 30V170M40 170A70 16 0 0 0 180 170"/><path stroke-dasharray="4 4" d="M40 170A70 16 0 0 1 180 170"/><circle cx="110" cy="100" r="70" stroke="#2f5fd0"/><path d="M40 170L110 30L180 170" stroke="#1b7f4b"/><path stroke-dasharray="3 3" d="M110 100H180"/><circle cx="110" cy="100" r="2.5" fill="#1f2a37"/>'+t(146,94,'r'))
+};
+
+// 과목, 단원, 문제, 자료, 보기, 정답 번호(1~5), 해설
+const Q=[
+['info','디지털 사회','㉠, ㉡에 들어갈 디지털 사회의 특성을 옳게 연결한 것은?',box('㉠ 손목시계, 휴대 전화, 병원 시스템이 실시간으로 이어져 심박수 정보를 주고받는다.','㉡ 인공지능이 엑스레이 사진을 스스로 분석하여 이상이 있는지 판단한다.'),['㉠ 초지능화, ㉡ 초연결화','㉠ 초연결화, ㉡ 초지능화','㉠ 초융합화, ㉡ 초연결화','㉠ 초연결화, ㉡ 초융합화','㉠ 초지능화, ㉡ 초융합화'],2,'서로 이어져 정보를 주고받으면 초연결화, 기기가 스스로 생각하고 판단하면 초지능화이다.'],
+['info','사이버 범죄','다음 사례에 해당하는 사이버 범죄는?',box('은행에서 보낸 것처럼 꾸민 이메일을 여러 사람에게 보냈다. 메일 속 주소를 누르면 진짜와 똑같이 생긴 가짜 누리집이 열리고, 여기에 입력한 비밀번호가 범인에게 넘어갔다.'),['해킹','저작권 침해','사이버 스토킹','피싱','디도스 공격'],4,'가짜 메일이나 누리집으로 사람을 속여 개인정보를 빼내는 것이 피싱이다. 해킹은 시스템에 몰래 침입하는 행위이다.'],
+['info','저작물 이용 허락 표시','어떤 사진에 ‘저작자 표시, 비영리, 변경 금지’ 표시가 붙어 있다. 허락받은 범위 안에서 사용한 경우는?','',['저작자를 밝히고 원본 그대로 수업 발표 자료에 넣었다.','저작자를 밝히고 사진을 잘라 포스터로 새로 만들었다.','저작자를 밝히고 사진을 넣은 엽서를 만들어 팔았다.','저작자를 밝히지 않고 블로그에 올렸다.','사진의 색을 바꾸어 내 작품으로 전시했다.'],1,'세 조건을 모두 지켜야 한다. 자르거나 색을 바꾸면 변경 금지, 팔면 비영리, 이름을 빼면 저작자 표시를 어긴 것이다.'],
+['info','소프트웨어 사용권','소프트웨어 사용권에 대한 설명으로 옳은 것만을 모두 고른 것은?',box('ㄱ. 프리웨어는 비용을 내지 않고 사용할 수 있다.','ㄴ. 셰어웨어는 사용 기간이나 기능에 제한이 있다.','ㄷ. 상용 소프트웨어는 누구나 대가 없이 사용할 수 있다.','ㄹ. 공개 소프트웨어는 소스 코드를 볼 수 없다.'),['ㄱ, ㄷ','ㄴ, ㄷ','ㄱ, ㄴ','ㄴ, ㄹ','ㄱ, ㄴ, ㄹ'],3,'상용 소프트웨어는 돈을 내고 사용하고, 공개 소프트웨어는 소스 코드가 공개되어 있다.'],
+['info','알고리즘의 조건','다음은 ‘양치하기 알고리즘’의 일부이다. ㉠, ㉡과 관련 있는 알고리즘의 조건을 옳게 연결한 것은?',box('㉠ 3분이 지나면 양치하기가 끝난다.','㉡ 모든 단계는 사람이 실제로 할 수 있는 동작이다.'),['㉠ 입력, ㉡ 명확성','㉠ 명확성, ㉡ 유한성','㉠ 명확성, ㉡ 수행 가능성','㉠ 수행 가능성, ㉡ 유한성','㉠ 유한성, ㉡ 수행 가능성'],5,'‘언젠가 끝난다’는 유한성, ‘실제로 할 수 있다’는 수행 가능성이다. 명확성은 명령의 뜻이 애매하지 않아야 한다는 조건이다.'],
+['info','프로그래밍 용어','점수를 더해야 하는데 빼도록 잘못 만든 부분을 찾아 올바르게 고쳤다. 이 작업을 뜻하는 말은?','',['버그','디버깅','변수','리스트','반복 구조'],2,'프로그램의 오류가 버그이고, 그 오류를 찾아 고치는 일이 디버깅이다.'],
+['info','리스트와 선택 구조','다음은 할 일 목록에서 원하는 번호의 항목을 지우는 프로그램이다. ㉠, ㉡에 들어갈 내용으로 옳은 것은?','<div class="box"><pre>‘몇 번째 일을 지울까요?’ 묻고 대답 기다리기\n만일  대답  ( ㉠ )  항목 수  라면\n    대답 번째 항목을 할 일 목록에서 삭제\n    항목 수에 ( ㉡ ) 만큼 더하기\n아니면\n    ‘없는 번호입니다’ 말하기</pre></div>'+'<p class="sub" style="margin-bottom:8px;font-size:15px">단, 대답은 1 이상의 자연수이고 항목 수는 목록에 있는 항목의 개수이다.</p>',['㉠ ≥, ㉡ -1','㉠ ≥, ㉡ 1','㉠ =, ㉡ -1','㉠ ≤, ㉡ -1','㉠ ≤, ㉡ 1'],4,'목록에 있는 번호여야 지울 수 있으므로 대답이 항목 수보다 작거나 같아야 한다. 하나를 지우면 항목 수가 1 줄어드므로 -1을 더한다.'],
+['info','중첩 반복','다음 프로그램을 실행하면 ‘앞으로 10만큼 움직이기’는 모두 몇 번 실행되는가?','<div class="box"><pre>5번 반복하기\n    4번 반복하기\n        앞으로 10만큼 움직이기\n        90° 회전하기\n    72° 회전하기</pre></div>',['4번','5번','9번','16번','20번'],5,'안쪽 반복이 4번이고, 그것을 바깥쪽에서 5번 되풀이한다. 4 × 5 = 20(번)이다. 더하면 안 된다.'],
+['info','컴퓨팅 시스템','컴퓨팅 시스템의 구성 요소에 대한 설명으로 옳은 것은?','',['주기억 장치는 실행 중인 프로그램과 데이터를 임시로 저장한다.','보조 기억 장치의 내용은 전원을 끄면 모두 사라진다.','출력 장치는 외부의 데이터를 받아들인다.','입력 장치는 하드웨어와 프로그램의 자원을 관리한다.','통신 장치는 계산과 판단을 맡는다.'],1,'임시 저장은 주기억 장치, 오래 보관하는 것은 보조 기억 장치이다. 자원 관리는 운영 체제, 계산과 판단은 중앙 처리 장치의 일이다.'],
+['info','입력 장치와 출력 장치','출력 장치끼리만 짝지은 것은?','',['마이크, 스피커','키보드, 모니터','스피커, 진동 모터','웹캠, 프린터','빛 센서, LED'],3,'마이크, 키보드, 웹캠, 빛 센서는 입력 장치이다. 진동 모터는 떨림으로 결과를 알려 주는 출력 장치이다.'],
+
+['sci','힘과 운동','그림은 수평 방향으로 던진 공의 운동이다. 옳은 것만을 모두 고른 것은? (단, 공기 저항은 무시한다.)',F.proj+box('ㄱ. 공의 속력과 운동 방향이 모두 변한다.','ㄴ. 날아가는 동안 공에 작용하는 힘은 중력뿐이다.','ㄷ. 수평 방향으로 공을 미는 힘이 계속 작용한다.'),['ㄱ','ㄷ','ㄱ, ㄴ','ㄴ, ㄷ','ㄱ, ㄴ, ㄷ'],3,'손을 떠난 뒤에는 중력만 작용한다. 수평으로 계속 가는 것은 미는 힘이 아니라 관성 때문이다. 방향만 변하는 것이 아니라 속력도 점점 빨라진다.'],
+['sci','힘과 운동','물체의 운동과 힘에 대한 설명으로 옳은 것만을 모두 고른 것은? (단, 공기 저항은 무시한다.)',box('ㄱ. 높은 곳에서 떨어지는 공에 작용하는 힘의 크기는 일정하다.','ㄴ. 속력이 일정하게 증가하려면 힘도 점점 커져야 한다.','ㄷ. 등속 직선 운동을 하는 물체에 작용하는 알짜힘은 0이다.','ㄹ. 책상 위에 가만히 놓인 책에는 아무 힘도 작용하지 않는다.'),['ㄱ, ㄴ','ㄱ, ㄷ','ㄴ, ㄹ','ㄷ, ㄹ','ㄱ, ㄷ, ㄹ'],2,'힘의 크기가 일정하면 속력이 일정하게 변한다. 힘이 점점 커질 필요가 없다. 책에는 중력과 책상이 떠받치는 힘이 작용하고, 두 힘을 합한 알짜힘이 0이다.'],
+['sci','속력이 줄어드는 운동','그림은 운동장을 굴러가는 공을 같은 시간 간격으로 나타낸 것이다. 옳지 <u>않은</u> 것은?',F.roll,['공의 속력은 점점 느려진다.','공의 운동 방향은 변하지 않는다.','알짜힘의 방향은 운동 방향과 반대이다.','같은 시간 동안 이동한 거리가 점점 짧아진다.','운동 방향으로 힘이 계속 작용하고 있다.'],5,'공이 느려지는 것은 운동 방향과 반대로 마찰력이 작용하기 때문이다. 앞으로 가고 있다고 앞으로 힘을 받는 것은 아니다.'],
+['sci','부력','공기 중에서 수평을 이룬 왕관과 금을 물속에 넣었더니 그림처럼 금 쪽으로 기울었다. 옳은 것만을 모두 고른 것은?',F.scale+box('ㄱ. 공기 중에서 잰 왕관과 금의 무게는 같다.','ㄴ. 왕관의 부피가 금의 부피보다 크다.','ㄷ. 왕관이 받는 부력은 금이 받는 부력보다 작다.'),['ㄱ','ㄴ','ㄷ','ㄱ, ㄴ','ㄱ, ㄴ, ㄷ'],4,'공기 중에서 수평이었으므로 무게는 같다. 왕관이 위로 올라간 것은 부력을 더 크게 받았기 때문이고, 부력이 크다는 것은 물에 잠긴 부피가 크다는 뜻이다.'],
+['sci','마찰력','무게가 30 N인 물체를 오른쪽으로 12 N의 힘으로 당겼지만 움직이지 않았다. 물체에 작용하는 마찰력은?',F.fric,['왼쪽으로 12 N','왼쪽으로 18 N','왼쪽으로 30 N','오른쪽으로 12 N','작용하지 않는다.'],1,'움직이지 않으면 두 힘이 평형이다. 마찰력은 당기는 힘과 크기가 같고 방향이 반대이다. 무게와 헷갈리지 말자.'],
+['sci','상태 변화','상태 변화와 그 예를 옳게 짝지은 것은?','',['융해 - 흘러내린 촛농이 굳는다.','응고 - 프라이팬에서 버터가 녹는다.','기화 - 차가운 컵 표면에 물방울이 맺힌다.','승화 - 드라이아이스의 크기가 점점 작아진다.','액화 - 젖은 빨래가 마른다.'],4,'드라이아이스는 고체에서 바로 기체로 승화한다. ①은 응고, ②는 융해, ③은 액화, ⑤는 기화이다.'],
+['sci','가열 곡선','그림은 얼음을 가열할 때의 온도 변화이다. 옳은 것만을 모두 고른 것은?',F.heat+box('ㄱ. (가) 구간에서는 고체 상태이다.','ㄴ. (나) 구간에서는 융해가 일어난다.','ㄷ. (나) 구간에서 흡수한 열에너지는 온도를 높이는 데 쓰인다.','ㄹ. (나) 구간에서는 고체와 액체가 함께 있다.'),['ㄱ, ㄷ','ㄴ, ㄷ','ㄱ, ㄴ, ㄹ','ㄴ, ㄷ, ㄹ','ㄱ, ㄴ, ㄷ, ㄹ'],3,'(나)에서는 흡수한 열에너지가 모두 상태 변화에 쓰이므로 온도가 일정하다.'],
+['sci','열에너지의 출입','열에너지를 <u>방출</u>하는 상태 변화를 이용한 예가 <u>아닌</u> 것은?','',['더운 날 마당에 물을 뿌리면 시원해진다.','이글루 안에 물을 뿌려 따뜻하게 한다.','액체 파라핀에 손을 담가 온열 치료를 한다.','갑자기 추워진 날 과일나무에 물을 뿌려 냉해를 막는다.','스팀 난방기로 방을 따뜻하게 한다.'],1,'마당에 뿌린 물은 기화하면서 주위의 열에너지를 흡수한다. ②, ③, ④는 응고, ⑤는 액화하면서 열에너지를 방출한다.'],
+['sci','기체의 압력과 부피','표는 일정한 온도에서 기체의 압력과 부피를 잰 것이다. ㉠의 값과, 부피가 160 mL일 때의 압력을 옳게 짝지은 것은?','<table><tr><th>압력(기압)</th><td>1</td><td>2</td><td>4</td></tr><tr><th>부피(mL)</th><td>80</td><td>40</td><td>㉠</td></tr></table>',['10, 0.5기압','20, 0.5기압','20, 2기압','40, 0.25기압','60, 0.5기압'],2,'압력과 부피의 곱은 80으로 일정하다. 80 ÷ 4 = 20(mL), 80 ÷ 160 = 0.5(기압)이다.'],
+['sci','지구의 공전','매일 해가 진 직후 같은 장소에서 서쪽 하늘의 별자리를 관찰하였다. 옳은 것은?','',['날마다 별자리 위치가 달라지는 것은 지구의 자전 때문이다.','별자리는 태양을 기준으로 서쪽에서 동쪽으로 이동한다.','태양은 별자리를 기준으로 동쪽에서 서쪽으로 이동한다.','계절마다 보이는 별자리가 다른 것은 달의 공전 때문이다.','별자리는 태양을 기준으로 하루에 약 1°씩 동쪽에서 서쪽으로 이동한다.'],5,'지구가 서쪽에서 동쪽으로 공전하기 때문에 나타난다. 별자리는 태양 기준으로 동에서 서로, 태양은 별자리 기준으로 서에서 동으로 움직여 보인다.'],
+
+['math','정다면체','정다면체에 대한 설명으로 옳은 것만을 모두 고른 것은?',box('ㄱ. 정다면체는 모두 다섯 가지뿐이다.','ㄴ. 정십이면체의 꼭짓점은 12개이다.','ㄷ. 한 정다면체에서 각 꼭짓점에 모인 면의 개수는 같다.','ㄹ. 면의 모양이 정육각형인 정다면체가 있다.','ㅁ. 정팔면체와 정이십면체는 면의 모양이 같다.'),['ㄱ, ㄴ','ㄱ, ㄷ','ㄴ, ㄹ','ㄱ, ㄷ, ㅁ','ㄷ, ㄹ, ㅁ'],4,'정십이면체의 꼭짓점은 20개이고, 꼭짓점이 12개인 것은 정이십면체이다. 면의 모양은 정삼각형, 정사각형, 정오각형뿐이다.'],
+['math','원기둥, 구, 원뿔의 부피','그림과 같이 원기둥에 구와 원뿔이 꼭 맞게 들어 있다. r = 3 cm일 때 원기둥, 구, 원뿔의 부피를 차례로 구한 것은? (단위: cm³)',F.solid,['54π, 36π, 18π','54π, 27π, 18π','27π, 36π, 9π','54π, 36π, 27π','36π, 27π, 18π'],1,'높이는 2r = 6(cm)이다. 원기둥 π × 9 × 6 = 54π, 구 4/3 × π × 27 = 36π, 원뿔 54π ÷ 3 = 18π이다.'],
+['math','부피의 비','원기둥 안에 구와 원뿔이 꼭 맞게 들어 있다. 원뿔의 부피가 12π cm³일 때 구의 부피는?',F.solid,['18π cm³','24π cm³','30π cm³','36π cm³','48π cm³'],2,'원뿔 : 구 : 원기둥 = 1 : 2 : 3이다. 구는 원뿔의 2배이므로 24π cm³이다.'],
+['math','회전체','회전체에 대한 설명으로 옳지 <u>않은</u> 것은?','',['구의 전개도는 그릴 수 없다.','원뿔대를 밑면에 평행한 평면으로 자른 단면은 원이다.','원기둥을 회전축을 포함하는 평면으로 자른 단면은 직사각형이다.','구를 평면으로 자른 단면은 항상 원이다.','원뿔을 회전축에 수직인 평면으로 자른 단면은 모두 합동이다.'],5,'원뿔은 꼭짓점에 가까울수록 단면인 원이 작아지므로 합동이 아니다. 회전축에 수직인 단면이 모두 합동인 것은 원기둥이다.'],
+['math','부채꼴','반지름의 길이가 6 cm이고 중심각의 크기가 120°인 부채꼴의 호의 길이와 넓이를 차례로 구한 것은?','',['2π cm, 12π cm²','4π cm, 6π cm²','4π cm, 12π cm²','6π cm, 12π cm²','4π cm, 24π cm²'],3,'120°는 360°의 1/3이다. 호의 길이 12π ÷ 3 = 4π(cm), 넓이 36π ÷ 3 = 12π(cm²)이다.'],
+['math','다각형','내각의 크기의 합이 1080°인 다각형의 대각선의 개수는?','',['14개','18개','20개','27개','35개'],3,'180° × (n - 2) = 1080°에서 n = 8이다. 팔각형의 대각선은 8 × 5 ÷ 2 = 20(개)이다.'],
+['math','원뿔의 겉넓이','밑면의 반지름의 길이가 3 cm이고 모선의 길이가 5 cm인 원뿔의 겉넓이는?','',['15π cm²','18π cm²','21π cm²','24π cm²','39π cm²'],4,'밑넓이 9π와 옆넓이 π × 3 × 5 = 15π를 더하면 24π cm²이다. 15π는 옆넓이만 구한 값이다.'],
+['math','다면체','오각뿔대의 꼭짓점의 개수와 면의 개수의 합은?','',['15','17','20','22','25'],2,'꼭짓점은 5 × 2 = 10(개), 면은 옆면 5개와 밑면 2개로 7개이다. 합은 17이다.'],
+['math','대푯값','다음 자료의 평균이 7일 때, x의 값과 중앙값을 차례로 구한 것은?','<div class="box" style="text-align:center">4, 7, 5, 9, 7, x</div>',['8, 7','9, 7','10, 6','10, 8','10, 7'],5,'합은 7 × 6 = 42이므로 x = 42 - 32 = 10이다. 크기순으로 4, 5, 7, 7, 9, 10이므로 중앙값은 (7 + 7) ÷ 2 = 7이다.'],
+['math','상대도수','표는 학생 40명의 하루 독서 시간이다. 20분 이상 30분 미만인 계급의 상대도수는?','<table><tr><th>독서 시간(분)</th><th>학생 수(명)</th></tr><tr><td>0 이상 ~ 10 미만</td><td>4</td></tr><tr><td>10 ~ 20</td><td>10</td></tr><tr><td>20 ~ 30</td><td></td></tr><tr><td>30 ~ 40</td><td>8</td></tr><tr><td>40 ~ 50</td><td>4</td></tr><tr><th>합계</th><td>40</td></tr></table>',['0.35','0.375','0.4','0.45','0.5'],1,'빈칸은 40 - (4 + 10 + 8 + 4) = 14(명)이다. 상대도수는 14 ÷ 40 = 0.35이다.']
+].map((a,i)=>({id:i,s:a[0],u:a[1],q:a[2],m:a[3],o:a[4],a:a[5]-1,e:a[6]}));
+
+const KEY='yj-quiz-v1';
+let st={wrong:[],best:{}};
+try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&Array.isArray(x.wrong)&&x.best)st=x}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const app=document.getElementById('app'),$=id=>document.getElementById(id);
+const color=c=>document.documentElement.style.setProperty('--c',c);
+let run=null;
+
+function home(){
+  run=null;color('#2f5fd0');
+  app.innerHTML='<h1>중1 2학기<br>기출 유형 퀴즈</h1><p class="sub">과목마다 10문제, 풀면 바로 해설이 나와요.</p>'+
+  Object.entries(SUBJ).map(([k,v])=>`<button class="subj" data-k="${k}" style="--c:${v.c}"><span><b>${v.n}</b><small>${v.d}</small></span><span class="best">${k in st.best?'최고 '+st.best[k]+' / 10':'10문제'}</span></button>`).join('')+
+  `<button class="main" id="all">세 과목 모두 풀기 (30문제)</button><button class="ghost" id="rev" ${st.wrong.length?'':'disabled'}>${st.wrong.length?'오답 노트 다시 풀기 ('+st.wrong.length+'문제)':'오답 노트가 비어 있어요'}</button><footer>중학교 1학년 2학기 시험의 문제 유형을 참고해 새로 만든 연습 문제입니다. 오답 노트는 이 기기에만 저장됩니다.</footer>`;
+  app.querySelectorAll('.subj').forEach(b=>b.onclick=()=>start(Q.filter(q=>q.s===b.dataset.k),b.dataset.k));
+  $('all').onclick=()=>start(Q,'all');
+  $('rev').onclick=()=>start(Q.filter(q=>st.wrong.includes(q.id)),'rev');
+}
+function start(list,k){run={list,k,i:0,miss:[]};show()}
+function show(){
+  const q=run.list[run.i],n=run.list.length;color(SUBJ[q.s].c);
+  app.innerHTML=`<div class="bar"><button id="quit">← 그만하기</button><span>${run.i+1} / ${n}</span></div><div class="prog"><i style="width:${run.i/n*100}%"></i></div>
+  <div class="paper"><div class="tag">${SUBJ[q.s].n} | ${q.u}</div><div class="q">${run.i+1}. ${q.q}</div>${q.m}
+  ${q.o.map((o,j)=>`<button class="opt"><span class="n">${NUM[j]}</span><span>${o}</span><span class="m"></span></button>`).join('')}<div id="ex" aria-live="polite"></div></div>`;
+  $('quit').onclick=home;
+  const os=[...app.querySelectorAll('.opt')];
+  os.forEach((b,j)=>b.onclick=()=>{
+    const ok=j===q.a;
+    os.forEach(x=>x.disabled=true);
+    os[q.a].classList.add('ok');os[q.a].querySelector('.m').textContent='정답';
+    if(!ok){b.classList.add('no');b.querySelector('.m').textContent='내 답';run.miss.push(q)}
+    st.wrong=st.wrong.filter(x=>x!==q.id);if(!ok)st.wrong.push(q.id);save();
+    const last=run.i+1===n;
+    $('ex').innerHTML=`<div class="ex"><b style="color:var(--${ok?'ok':'no'})">${ok?'맞았어요!':'아쉬워요. 정답은 '+NUM[q.a]}</b>${q.e}</div><button class="main" id="next">${last?'결과 보기':'다음 문제'}</button>`;
+    $('next').onclick=()=>{run.i++;last?end():show()};
+    $('next').scrollIntoView({block:'nearest'});
+  });
+  scrollTo(0,0);
+}
+function end(){
+  const {list,k,miss}=run,n=list.length,s=n-miss.length;
+  if(SUBJ[k]&&n===10){st.best[k]=Math.max(st.best[k]||0,s);save()}
+  if(k==='all'){for(const c in SUBJ)st.best[c]=Math.max(st.best[c]||0,10-miss.filter(q=>q.s===c).length);save()}
+  const by=k==='all'?Object.keys(SUBJ).map(c=>SUBJ[c].n+' '+(10-miss.filter(q=>q.s===c).length)).join(', '):'';
+  app.innerHTML=`<div class="paper"><div class="tag">결과</div><div class="score">${s} / ${n}</div><p class="sub">${by?by+'<br>':''}${miss.length?'틀린 문제는 오답 노트에 담아 두었어요.':'모두 맞혔어요. 완벽해요!'}</p>
+  ${miss.map(q=>`<div class="miss"><b>${SUBJ[q.s].n} | ${q.u}</b><br>${q.q}<br><span>${NUM[q.a]} ${q.o[q.a]}</span></div>`).join('')}</div>
+  ${miss.length?'<button class="main" id="again">틀린 문제만 다시 풀기</button>':''}<button class="ghost" id="h">처음 화면으로</button>`;
+  if(miss.length)$('again').onclick=()=>start(miss,'rev');
+  $('h').onclick=home;scrollTo(0,0);
+}
+home();
+</script>
+</body>
+</html>
