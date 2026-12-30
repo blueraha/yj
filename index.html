@@ -28,13 +28,15 @@ a:hover figure,a:focus-visible figure{transform:translateY(-8px);box-shadow:0 0 
 a:hover img,a:focus-visible img{transform:scale(1.08);filter:saturate(1.08) brightness(1.04)}
 a:hover h2,a:focus-visible h2{color:rgb(var(--g));text-shadow:0 0 24px rgba(var(--g),.55)}
 a:active figure{transform:translateY(-3px) scale(.99)}
+.code{margin:12px auto 0;width:fit-content;padding:10px 18px;border:2px solid rgba(120,180,255,.6);border-radius:12px;background:rgba(40,80,160,.18);text-align:center;font-size:clamp(15px,1.8vw,19px);line-height:1.5;color:#dce9ff;box-shadow:0 0 22px rgba(84,150,255,.25)}
+.code b{color:#ffe27a;font-size:1.25em;letter-spacing:.12em;font-weight:400;text-shadow:0 0 12px rgba(255,210,80,.6)}
 @media (max-width:900px){main{grid-template-columns:minmax(0,520px)}h2{margin-top:14px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <main>
- <a href="/game/" aria-label="아스테리온 하러 가기"><figure><img src="/thumbs/asterion.jpg" alt="아스테리온 마을 광장" width="960" height="540"></figure><h2>아스테리온</h2></a>
+ <a href="/game/" aria-label="아스테리온 하러 가기"><figure><img src="/thumbs/asterion.jpg" alt="아스테리온 마을 광장" width="960" height="540"></figure><h2>아스테리온</h2><p class="code">같이하기 코드 <b>AM2RTNV</b>를 적으면<br>승순망고(개발자)와 플레이 가능!!!</p></a>
  <a class="cu" href="/custos/" aria-label="쿠스토스 하러 가기"><figure><img src="/thumbs/custos.jpg" alt="불타는 성" width="960" height="540"></figure><h2>쿠스토스</h2></a>
  <a class="ck" href="/checkshot/" aria-label="체크샷 하러 가기"><figure><img src="/thumbs/checkshot.jpg" alt="체스판 위의 총싸움" width="960" height="540"></figure><h2>CHECKSHOT</h2></a>
  <a class="vo" href="/votum/" aria-label="보툼 하러 가기"><figure><img src="/thumbs/votum.jpg" alt="눈 덮인 언덕에서 싸우는 기사" width="960" height="540"></figure><h2>VOTUM</h2></a>
